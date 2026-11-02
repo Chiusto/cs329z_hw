@@ -50,16 +50,19 @@ Message = dict  # {"role": "system" | "user" | "assistant", "content": str}
 #     "judge": "openai/gpt-6-sol",  # 为评估对话记录打分
 # }
 DEFAULT_MODELS = {
-    "grading": "deepseek-v4.1-flash",  # 用于给你的 agent 评分的模型
-    "user": "deepseek-v4.1-flash",  # 扮演模拟用户
-    "judge": "deepseek-v4.1-flash",  # 为评估对话记录打分
+    "grading": "deepseek-flash",  # 用于给你的 agent 评分的模型
+    "user": "deepseek-flash",  # 扮演模拟用户
+    "judge": "deepseek-flash",  # 为评估对话记录打分
 }
 
 # 调用发往 OpenRouter，它在单个 OpenAI 兼容 API 后面聚合了许多提供方。
 # 模型名称以提供方作为前缀（"openai/gpt-6-luna"）；
 # https://openrouter.ai/models 列出了这些模型。
 # OPENROUTER_URL = "https://openrouter.ai/api/v1"
-OPENROUTER_URL = "http://127.0.0.1:9527/v1"
+OPENROUTER_URL = "https://api.deepseek.com/v1"
+# 需要在.env中替换密钥，以及切换模型名
+
+
 
 # 向接受该参数的模型（GPT-5 和 GPT-6）请求的推理强度（reasoning effort）。
 # 可用 CS329Z_REASONING_EFFORT 覆盖。
@@ -90,7 +93,7 @@ PRICES = {
     # DeepSeek-V4.1-Flash-1017，官网高峰时段价（元/百万 token）：
     # 输入缓存未命中 ¥2、缓存命中 ¥0.04、输出 ¥8；空闲时段为其一半。
     # 此处按 1 USD = 7.1 CNY 折算为美元，并采用较保守的高峰价。
-    "deepseek-v4.1-flash": (0.2817, 0.0056, 1.1268),
+    "deepseek-flash": (0.2817, 0.0056, 1.1268),
 }
 
 VALID_ROLES = ("system", "user", "assistant")
@@ -247,7 +250,8 @@ class LM:
         model: str | None = None,
         *,
         temperature: float = 0.0,
-        max_tokens: int = 4096,
+        # max_tokens: int = 4096,
+        max_tokens: int = 16384,
         tag: str | None = None,
         cache: bool = True,
         salt: str = "",

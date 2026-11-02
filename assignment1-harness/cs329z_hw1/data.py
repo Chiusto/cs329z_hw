@@ -21,6 +21,7 @@ DOCS_DIR = REPO_ROOT / "data" / "docs"
 
 @functools.lru_cache(maxsize=2)
 def _read_emails(path: Path) -> tuple[list[Email], dict[str, list[Email]]]:
+    """返回 平铺列表 和 按日期分组 两种视图"""
     if not path.exists():
         raise FileNotFoundError(
             f"{path} is missing. Run `uv run python data/download.py` to download the email archive."
@@ -35,13 +36,12 @@ def _read_emails(path: Path) -> tuple[list[Email], dict[str, list[Email]]]:
                 by_date.setdefault(email["date"][:10], []).append(email)
     return emails, by_date
 
-
 def load_emails() -> list[Email]:
     """归档中的每封邮件，按文件顺序（按日期排序）。
-
     该文件每个进程只读取一次，每次调用都返回同一个列表，因此
     不要修改这个列表或其中的邮件。
     """
+    # 取[0]是因为返回的是个二元组
     return _read_emails(EMAILS_PATH)[0]
 
 

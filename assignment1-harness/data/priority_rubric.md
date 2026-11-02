@@ -1,81 +1,47 @@
-# Email priority rubric
+# 邮件优先级评分标准
 
-This is the rubric the gold labels in `tests/fixtures/priority_gold.json`
-follow. Each email gets exactly one of three labels: `urgent`, `normal`, or
-`ignore`.
+这是 `tests/fixtures/priority_gold.json` 中金标准标签所遵循的评分标准。每封邮件恰好获得三个标签之一：`urgent`（紧急）、`normal`（普通）、`ignore`（忽略）。
 
-Judge every email from the point of view of the person it is addressed to
-(the `to` field), at the time it was sent. The question is what that person
-should do with the message, not how important the topic is to the company.
+从收件人（`to` 字段对应的人）在邮件发送时的角度来评判每一封邮件。问题在于**该收件人应当如何处理这条消息**，而不是该主题对公司有多重要。
 
-## urgent
+## urgent（紧急）
 
-The recipient has to act or decide soon. Two things must both be true:
+收件人必须尽快行动或作出决定。以下两点必须同时成立：
 
-1. The email asks the recipient to do something, or reports a live problem
-   that the recipient is responsible for (an outage, a failed payment, a
-   customer or manager escalating an issue).
-2. There is time pressure: the email states or clearly implies that the
-   action is needed the same day, the next working day, or by a stated
-   deadline no more than two working days away.
-   A working day is Monday to Friday, counted from the email's date.
+1. 邮件要求收件人做某事，或报告一个收件人负有责任的**正在进行的问题**（例如服务中断、付款失败、客户或经理逐步升级的问题）。
+2. 存在**时间压力**：邮件明确说明或清楚暗示，该行动必须**当天**、**下一个工作日**内完成，或满足一个距离不超过**两个工作日**的明确截止期限。工作日按周一到周五计算，从邮件日期起算。
 
-Examples:
+示例：
 
-- "The bank rejected this morning's wire. I need you to approve the
-  corrected one by 1:00 PM or we pay a late penalty."
-- "The customer's CFO is threatening to cancel. Can you call him before
-  4:00 today?"
+- "银行拒绝了今天早上的电汇。我需要你在下午 1 点前审批更正版，否则我们就要支付滞纳金。"
+- "客户的首席财务官威胁要取消合作。你能在今天 4 点前给他打电话吗？"
 
-## normal
+## normal（普通）
 
-Legitimate work or personal mail that was written for this recipient or for
-a small working group, with no deadline in the next two working days. This
-covers status updates and FYIs, ordinary questions, documents sent for
-review without a near deadline, meeting scheduling for later dates, replies
-in an ongoing discussion, and personal notes from friends or family.
+写给该收件人或某小型工作小组的正当工作或私人邮件，未来两个工作日内没有截止期限。此类别涵盖：状态更新和知会类信息、普通问题、无近期截止期而发来供审阅的文档、安排日期较晚的会议、持续讨论中的回复，以及来自朋友或家人的私人信息。
 
-Examples:
+示例：
 
-- "Attached is the draft term sheet. Let me know if you have comments
-  before our meeting the week after next."
-- "Thanks for lunch yesterday. Are you still coming to the lake in
-  August?"
+- "附件是条款清单草案。如果在我们下下周的会议之前你有任何意见，请告诉我。"
+- "谢谢你昨天的午餐。你八月还会来湖边吗？"
 
-## ignore
+## ignore（忽略）
 
-Mail the recipient can leave unread at no cost: advertising and spam from
-vendors, newsletters and news digests, announcements sent to large employee
-lists (events, training offerings, facilities notices), and automated
-notifications that do not require the recipient to do anything.
+收件人可以不读且毫无损失的邮件：来自供应商的广告和垃圾邮件、新闻通讯和新闻摘要、发给大量员工名单的公告（活动、培训、设施通知），以及不要求收件人做任何事的自动通知。
 
-Examples:
+示例：
 
-- "This week only: 40% off all standing desks. Reply REMOVE to
-  unsubscribe."
-- "To all employees: the annual bake sale is in the lobby on Friday from
-  11:00 to 1:00."
+- "仅限本周：所有站立式办公桌 40% 折扣。回复 REMOVE 即可退订。"
+- "致全体员工：年度烘焙义卖将于周五上午 11 点至下午 1 点在门厅举行。"
 
-## Deciding between two labels
+## 在两个标签之间做决定
 
-- The wording does not decide the label. An email with "URGENT" in the
-  subject that asks nothing of the recipient is not `urgent`. A calm email
-  that says "I need your signature by 3:00 PM today" is `urgent`.
-- A request with a deadline more than two working days away, or with no
-  deadline, is `normal`.
-- Mass mailings and advertising are `ignore` even when they use words such
-  as "act now" or "important", because nothing is asked of this recipient in
-  particular.
-- An automated notice that asks this specific recipient to act (for
-  example, an expense report waiting for their approval) is `normal`, or
-  `urgent` if it states a deadline within two working days.
-- A short personal or social message from someone the recipient knows is
-  `normal`, not `ignore`.
+- 措辞不能决定标签。主题含"URGENT"但不要求收件人做任何事的邮件不是 `urgent`。一封措辞平静但写着"我需要你今天下午 3 点前签字"的邮件才是 `urgent`。
+- 截止期限超过两个工作日，或没有截止期限的请求，是 `normal`。
+- 群发邮件和广告即使使用"立即行动"或"重要"等字眼也是 `ignore`，因为它们没有要求这个特定的收件人做任何事。
+- 要求这个特定收件人行动的自动通知（例如，等待其审批的费用报告）为 `normal`；如果它说明了两个工作日内的截止期限，则为 `urgent`。
+- 来自收件人认识的人的简短私人或社交消息是 `normal`，不是 `ignore`。
 
-## How the gold labels were made
+## 金标准标签是如何制作的
 
-Candidate emails were labeled independently by two models that were given
-this rubric, and each email was then read against the rubric a third time
-during the data build. An email is in the gold set only if all three
-readings agreed on its label. Emails with any disagreement were left out, so
-the gold set contains the clearer cases.
+候选邮件由两个被给予此评分标准的模型独立标注，随后在构建数据时每封邮件又对照评分标准第三次审读。只有当三次阅读对其标签意见一致时，该邮件才被纳入金标准集合。任何存在分歧的邮件都会被排除，因此金标准集合只包含较清晰的案例。

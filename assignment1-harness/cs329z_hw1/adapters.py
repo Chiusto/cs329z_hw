@@ -59,7 +59,9 @@ def run_priority(email: Email, lm: LMCallable) -> dict:
     * 该函数不抛出异常，也不修改 ``email``。
     * 实测（live）：与 tests/fixtures/priority_gold.json 的一致率至少为 85%。
     """
-    raise NotImplementedError
+    from cs329z_hw1.pipelines.priority import PriorityClassifier
+    result = PriorityClassifier(lm).run_priority(email)
+    return {"category": result.label, "reason": result.reason}
 
 
 def run_daily_digest(emails: list[Email], lm: LMCallable) -> str:

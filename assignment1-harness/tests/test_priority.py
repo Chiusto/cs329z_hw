@@ -59,16 +59,16 @@ NO_LABEL = {"garbage", "empty", "whitespace", "refusal", "json_wrong_label"}
 
 
 def check_contract(result, reply: str) -> None:
-    shown = f"The scripted model replied {reply[:80]!r}; run_priority returned {result!r}."
-    assert isinstance(result, dict), f"run_priority should return a dict. {shown}"
+    shown = f"脚本模型回复了 {reply[:80]!r}；run_priority 返回了 {result!r}。"
+    assert isinstance(result, dict), f"run_priority 应返回一个 dict。{shown}"
     assert "category" in result and "reason" in result, (
-        f"The result needs the keys 'category' and 'reason'. {shown}"
+        f"结果必须包含键 'category' 和 'reason'。{shown}"
     )
     assert result["category"] in CATEGORIES, (
-        f"'category' must be one of {CATEGORIES} (lower case) whatever the model replies. {shown}"
+        f"无论模型怎么回复，'category' 都必须是 {CATEGORIES} 之一（小写）。{shown}"
     )
     assert isinstance(result["reason"], str) and result["reason"].strip(), (
-        f"'reason' must be a non-empty string whatever the model replies. {shown}"
+        f"无论模型怎么回复，'reason' 都必须是非空字符串。{shown}"
     )
 
 
@@ -81,11 +81,11 @@ def test_contract_holds_for_any_reply(name, email):
     lm = ScriptedLM([reply], repeat_last=True)
     result = adapters.run_priority(email, lm)
     check_contract(result, reply)
-    assert len(lm.calls) >= 1, "run_priority should call the model at least once; it made no calls."
+    assert len(lm.calls) >= 1, "run_priority 至少应调用一次模型，但它没有发出任何调用。"
     if name in NO_LABEL:
         assert result["category"] == "unknown", (
-            f"The reply {reply[:60]!r} states no label, so category must be 'unknown', "
-            f"not a guess; got {result['category']!r}."
+            f"回复 {reply[:60]!r} 中没有给出任何标签，因此 category 必须是 'unknown'，"
+            f"而不是猜测；实际得到 {result['category']!r}。"
         )
 
 
@@ -93,7 +93,7 @@ def test_email_is_not_modified():
     email = dict(EMAILS[0], to=list(EMAILS[0]["to"]))
     before = dict(email, to=list(email["to"]))
     adapters.run_priority(email, ScriptedLM(["normal"], repeat_last=True))
-    assert email == before, "run_priority should not change the email dict it is given."
+    assert email == before, "run_priority 不应修改传入的 email 字典。"
 
 
 # ------------------------------------------------------------------ 实测 ---
@@ -109,7 +109,7 @@ def test_live_accuracy(live_lm):
     wrong = []
     unknown = []
     for item, result in zip(gold, results):
-        check_contract(result, "(live model)")
+        check_contract(result, "（实测模型）")
         if result["category"] == "unknown":
             unknown.append(item["email"]["id"])
         if result["category"] != item["category"]:
@@ -118,15 +118,15 @@ def test_live_accuracy(live_lm):
                 f"subject={item['email']['subject'][:50]!r}"
             )
     correct = len(gold) - len(wrong)
-    print(f"priority accuracy: {correct} of {len(gold)} (run with -s to see this when the test passes)")
+    print(f"priority 准确率：{correct} / {len(gold)}（通过时加 -s 参数可看到此输出）")
     if wrong:
-        print("disagreements:\n" + "\n".join(wrong))
+        print("不一致的条目：\n" + "\n".join(wrong))
     assert not unknown, (
-        f"run_priority returned 'unknown' for {len(unknown)} of {len(gold)} emails: {unknown}. "
-        "With the real model every reply should state a label; check your prompt and parser."
+        f"run_priority 对 {len(gold)} 封邮件中的 {len(unknown)} 封返回了 'unknown'：{unknown}。"
+        "使用真实模型时，每个回复都应给出标签；请检查你的提示词和解析逻辑。"
     )
     assert correct / len(gold) >= PRIORITY_MIN_ACCURACY, (
-        f"{correct} of {len(gold)} emails match the gold label "
-        f"({correct / len(gold):.0%}); at least {PRIORITY_MIN_ACCURACY:.0%} is required. "
-        "Disagreements:\n" + "\n".join(wrong)
+        f"{correct} / {len(gold)} 封邮件与金标准标签一致"
+        f"（{correct / len(gold):.0%}）；至少需要 {PRIORITY_MIN_ACCURACY:.0%}。"
+        "不一致的条目：\n" + "\n".join(wrong)
     )
