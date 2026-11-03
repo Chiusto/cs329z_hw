@@ -1,12 +1,12 @@
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from cs329z_hw1.llm import LM
 from cs329z_hw1.data import REPO_ROOT
 from cs329z_hw1.data import load_emails,emails_on
+from cs329z_hw1.llm import LM
 
 # cd .\assignment1-harness\cs329z_hw1\
-# 运行： uv run python -m cs329z_hw1.pipelines.priority
+# uv run python -m cs329z_hw1.pipelines.priority
 # 测试： uv run pytest tests/test_priority.py -m live -s
 
 RUBRIC_PATH = REPO_ROOT/"data"/"priority_rubric.md"
@@ -111,17 +111,17 @@ class PriorityClassifier:
                 return PriorityResult(label=label,reason=text)
         return PriorityResult(label="unknown",reason=text[:200])
 
-def main():
-    clf = PriorityClassifier(lm)
-    # 拿10封做测试
-    for email in load_emails()[:10]:
-        print(email["id"],email["subject"])
-        r = clf.run_priority(email)
-        print(r)
-        print("=================================")
 
-if __name__ == "__main__":
-    main()
+# def main():
+#     clf = PriorityClassifier(lm)
+#     # 拿10封做测试
+#     for email in load_emails()[:10]:
+#         print(email["id"],email["subject"])
+#         r = clf.run_priority(email)
+#         print(r)
+#         print("=================================")
+# if __name__ == "__main__":
+#     main()
 
 
 

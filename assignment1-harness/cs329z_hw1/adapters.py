@@ -78,7 +78,8 @@ def run_daily_digest(emails: list[Email], lm: LMCallable) -> str:
       对每封金标紧急邮件，摘要包含该邮件所涉及的公司、项目或
       站点的名称；摘要不包含为金标忽略邮件列出的任何词条。
     """
-    raise NotImplementedError
+    from cs329z_hw1.pipelines.daily_digest import run_daily_digest
+    return run_daily_digest(emails,lm)
 
 
 def run_bm25_build(docs: list[str]) -> Any:
