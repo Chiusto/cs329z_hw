@@ -91,7 +91,8 @@ def run_bm25_build(docs: list[str]) -> Any:
     它们只会把它传回 ``run_bm25_search``。在归档上构建的索引必须在
     15 秒以内完成。
     """
-    raise NotImplementedError
+    from cs329z_hw1.pipelines.bm25 import bm25_build
+    return bm25_build(docs)
 
 
 def run_bm25_search(index: Any, query: str, k: int) -> list[tuple[int, float]]:
@@ -110,7 +111,8 @@ def run_bm25_search(index: Any, query: str, k: int) -> list[tuple[int, float]]:
     * 一次搜索只读取查询词的索引条目：在整个归档上平均每次查询 20 ms，
       对出现在 200,000 篇文档中 3 篇里的词为 2 ms。
     """
-    raise NotImplementedError
+    from cs329z_hw1.pipelines.bm25 import bm25_search
+    return bm25_search(index,query,k)
 
 
 def run_email_qa(

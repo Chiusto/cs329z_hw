@@ -65,9 +65,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-# 上次运行结果：uv run pytest tests/test_daily_digest.py -m live -s
-# FAILED tests/test_daily_digest.py::test_live_length - openai.APIStatusError: Error code: 402 - {'error': {'message': '...
-# FAILED tests/test_daily_digest.py::test_live_mentions_every_urgent_item - openai.APIStatusError: Error code: 402 - {'error': {'message': '...
-# FAILED tests/test_daily_digest.py::test_live_mentions_nothing_from_ignore_pile - openai.APIStatusError: Error code: 402 - {'error': {'message': '...
-# 3 failed, 8 deselected in 71.83s (0:01:11)
