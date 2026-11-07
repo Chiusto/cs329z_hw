@@ -60,6 +60,7 @@ def run_priority(email: Email, lm: LMCallable) -> dict:
     * 实测（live）：与 tests/fixtures/priority_gold.json 的一致率至少为 85%。
     """
     from cs329z_hw1.pipelines.priority import PriorityClassifier
+
     result = PriorityClassifier(lm).run_priority(email)
     return {"category": result.label, "reason": result.reason}
 
@@ -79,7 +80,8 @@ def run_daily_digest(emails: list[Email], lm: LMCallable) -> str:
       站点的名称；摘要不包含为金标忽略邮件列出的任何词条。
     """
     from cs329z_hw1.pipelines.daily_digest import run_daily_digest
-    return run_daily_digest(emails,lm)
+
+    return run_daily_digest(emails, lm)
 
 
 def run_bm25_build(docs: list[str]) -> Any:
@@ -92,6 +94,7 @@ def run_bm25_build(docs: list[str]) -> Any:
     15 秒以内完成。
     """
     from cs329z_hw1.pipelines.bm25 import bm25_build
+
     return bm25_build(docs)
 
 
@@ -112,7 +115,8 @@ def run_bm25_search(index: Any, query: str, k: int) -> list[tuple[int, float]]:
       对出现在 200,000 篇文档中 3 篇里的词为 2 ms。
     """
     from cs329z_hw1.pipelines.bm25 import bm25_search
-    return bm25_search(index,query,k)
+
+    return bm25_search(index, query, k)
 
 
 def run_email_qa(
@@ -120,9 +124,9 @@ def run_email_qa(
     search: Callable[[str, int], list[Email]],
     lm: LMCallable,
 ) -> dict:
-    """题目（email_qa）。
+    """题目（email_qa）：从邮件归档中回答 ``question``。
 
-    从邮件归档中回答 ``question``。``search(query, k)`` 返回某个查询的
+    ``search(query, k)`` 返回某个查询的
     前 k 封邮件（测试会用你的 BM25 索引来构建它；k 由你选择）。
     返回 {"answer": str | None, "support": list[str]}；
     未找到答案时 ``answer`` 为 None。
@@ -137,7 +141,9 @@ def run_email_qa(
       包含一个被接受的答案，并且每个正确答案的 ``support``
       至少包含一封金标邮件。
     """
-    raise NotImplementedError
+    from cs329z_hw1.pipelines.email_qa import email_qa
+
+    return email_qa(question, search, lm)
 
 
 # ======================================================================
