@@ -175,7 +175,9 @@ def run_tool_registry(tools: list[ToolSpec]) -> Any:
       ``content == str(return value)``。
     * 在以上任何结果之后，注册表都继续正常工作。
     """
-    raise NotImplementedError
+    from cs329z_hw1.agent.tool_registry import tool_registry
+
+    return tool_registry(tools)
 
 
 def run_render_tools(schemas: list[dict]) -> str:

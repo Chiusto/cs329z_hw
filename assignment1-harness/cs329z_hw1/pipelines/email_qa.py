@@ -46,7 +46,17 @@ def email_qa(
     """
     jump = 3
     k = 5
-    prompt = ""
+    prompt = """你是一个多跳问答助手，根据已有信息只按json格式生成回复
+                `stop`: bool —— False 表示继续，True 表示停止；
+                `answer: str | None` 一个简短答案，找不到时为 None。
+                `support: list[str]` 答案所依据的邮件 id。每封必须是本次调用期间 `search` 返回过的邮件。
+            JSON格式示例: 
+            {
+            "stop": false,
+            "answer": "对方要求本周五前回复报价",
+            "support": ["mail_1024", "mail_1031"]
+            }
+            """
     seen: list[str] = []
     keyword_prompt = "根据上下文,生成关键词以便于能够检索到相关的邮件"
     for i in range(jump):
@@ -59,20 +69,7 @@ def email_qa(
             found = search(keyword, k)
             seen.extend(e["id"] for e in found)
             prompt += str(found)
-        think_prompt = f"""
-            你是一个多跳问答助手，根据已有信息只按json格式生成回复
-                `stop`: bool —— False 表示继续，True 表示停止；
-                `answer: str | None` 一个简短答案，找不到时为 None。
-                `support: list[str]` 答案所依据的邮件 id。每封必须是本次调用期间 `search` 返回过的邮件。
-
-            JSON格式示例: 
-            {{
-            "stop": false,
-            "answer": "对方要求本周五前回复报价",
-            "support": ["mail_1024", "mail_1031"]
-            }}
-            跳数最大为{jump}，当前跳数为{i}，请控制好剩余的跳数预算
-            """
+        think_prompt = f"跳数最大为{jump}，当前跳数为{i}，请控制好剩余的跳数预算"
         prompt += think_prompt
         for attempt in range(5):
             raw = lm([{"role": "user", "content": prompt}])
@@ -91,3 +88,11 @@ def email_qa(
             break
     support = [i for i in data.support if i in seen]
     return {"answer": data.answer, "support": support}
+
+
+"""
+简单回顾：
+    双层循环，外层控制跳数，内层控制LM生成内容的合法性
+    外层中，做一次if判断，如果第一次，直接按照问题进行检索；否则lm单独做一次请求，生成关键词，然后检索。
+    最终返回合法的字典值。
+"""
