@@ -182,14 +182,15 @@ def run_tool_registry(tools: list[ToolSpec]) -> Any:
 
 def run_render_tools(schemas: list[dict]) -> str:
     """题目（tool_protocol）。
-
     返回描述 ``schemas`` 中工具（即 ``registry.schemas()`` 的输出）
-    的提示词（prompt）文本，并说明如何调用它们。该文本必须包含每个工具
-    的名称及其参数名。实测（live）：给定这段文本，模型必须为
-    tests/fixtures/agent_protocol_requests.json 中 20 个请求里的至少 18 个
-    写出正确的调用。
+    的提示词（prompt）文本，并说明如何调用它们。
+    该文本必须包含每个工具的名称及其参数名。
+    实测（live）：给定这段文本，模型必须为tests/fixtures/agent_protocol_requests.json中
+    20 个请求里的至少 18 个写出正确的调用。
     """
-    raise NotImplementedError
+    from cs329z_hw1.agent.tool_protocol import tool_protocol
+
+    return tool_protocol.render_tools(schemas)
 
 
 def run_parse_response(text: str) -> ParsedResponse:
@@ -209,7 +210,17 @@ def run_parse_response(text: str) -> ParsedResponse:
       恰好是原来的调用，绝不会是另一个调用。如果截断发生在参数内部，
       则 ``tool_call`` 为 None 且 ``error`` 被设置。
     """
-    raise NotImplementedError
+    from cs329z_hw1.agent.tool_protocol import tool_protocol
+
+    # return tool_protocol.parse_response(text)
+    try:
+        return tool_protocol.parse_response(text)  # ← 关键：把 text 传进去
+    except Exception as e:
+        return ParsedResponse(
+            text=text,
+            tool_call=None,
+            error=f"parse_response raised {type(e).__name__}: {e}",
+        )
 
 
 def run_format_tool_call(text: str, call: ToolCall) -> str:
@@ -227,7 +238,9 @@ def run_format_tool_call(text: str, call: ToolCall) -> str:
     * 参数值可以是任意字符串，包括包含你所用格式的完整调用的字符串。
     * ``call`` 不会被修改。
     """
-    raise NotImplementedError
+    from cs329z_hw1.agent.tool_protocol import tool_protocol
+
+    return tool_protocol.format_tool_call(text, call)
 
 
 def run_agent_session(

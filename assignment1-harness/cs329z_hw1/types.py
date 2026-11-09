@@ -16,7 +16,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Literal, Optional, TypedDict
 
-
 Message = dict  # {"role": "system" | "user" | "assistant", "content": str}
 
 # 测试交给你的每个模型都具有这种形状：输入一个消息列表，输出回复文本。
