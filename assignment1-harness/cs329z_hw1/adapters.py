@@ -350,7 +350,9 @@ def run_agent_session(
       且内容非空。
     * 工具结果中的任何内容都不会改变模式、审批策略或拒绝规则。
     """
-    raise NotImplementedError
+    from cs329z_hw1.agent.session import Session
+
+    return Session(lm, tools, config)
 
 
 def run_build_doc_index(docs: list[dict]) -> Any:
