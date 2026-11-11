@@ -1,26 +1,30 @@
 import copy
+from typing import Optional
 
 from cs329z_hw1.agent.tool_protocol import tool_protocol
 from cs329z_hw1.agent.tool_registry import ToolRegistry
 from cs329z_hw1.llm import OutputTruncated
 from cs329z_hw1.tokens import count_message_tokens, count_tokens
 from cs329z_hw1.types import AgentConfig, AgentResult
+from cs329z_hw1.agent.cardinal_tools import build_tools, with_extras
 
 """
 后面几个问题都在run_agent_session()中展开，应该创建一个session对象进行操作就完事了。
 session的内部属性对各类消息进行保存，然后内部方法在保存的消息上进行操作。
-1
 """
 
 
 class Session:
     def __init__(self, lm, tools, config):
         self.lm = lm
-        self.tools = tools
+        if tools is None:
+            self.tools = build_tools()
+        else:
+            self.tools = with_extras(tools, config)
         self.config: Optional[AgentConfig] = config
         self.transcript: list[dict] = []
         self.mode = config.mode
-        self.registry = ToolRegistry(tools or [])
+        self.registry = ToolRegistry(self.tools)
         self.system_prompt = tool_protocol.render_tools(self.registry.schemas())
 
     def set_mode(self, mode: str) -> None:
@@ -62,9 +66,16 @@ class Session:
 
         3.最后直接用ai生成的了，我自己实现的缺失了token计算的逻辑，还有对消息格式的考虑，
         以及这里每次回复应该都是按照工具调用的格式来的，我没有利用好前面已有的代码。
-        """
 
-    def send(self, user_message: str) -> AgentResult:
+        思路总结：
+            - 循环开始前：拿到session配置中的最大轮次，分配变量对错误次数和token的使用进行计算。
+            - 开始请求前，先计算已有花费是否超出。
+            - 请求失败这里也要做异常处理，并且添加信息到消息中去。
+              请求不管是否成功都要进行token花费的计算，并且添加到上下文中去。
+            - 拿到请求后是按照工具调用协议进行解析的，文本和工具调用都走工具调用协议解析。
+              如果解析为工具，则按照工具调用协议进行验证和执行，将调用结果加入上下文；
+              非工具则上下文直接添加文本，错误则上下文添加错误信息。
+        """
         self.transcript.append({"type": "user", "content": user_message})
         malformed = 0
         spent = 0

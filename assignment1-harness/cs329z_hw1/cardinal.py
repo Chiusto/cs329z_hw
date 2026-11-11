@@ -60,7 +60,10 @@ CARDINAL_TOOLS: dict[str, dict[str, Any]] = {
     },
     "read_doc": {
         "parameters": _schema(
-            {"doc_id": _STRING, "start_line": {"type": "integer", "minimum": 1, "default": 1}},
+            {
+                "doc_id": _STRING,
+                "start_line": {"type": "integer", "minimum": 1, "default": 1},
+            },
             ["doc_id"],
         ),
         "read_only": True,
@@ -93,7 +96,9 @@ def cardinal_spec(name: str, description: str, fn: Callable[..., Any]) -> ToolSp
     ``fn`` 的签名中为它们给出默认值（k=5、start_line=1）。
     """
     if name not in CARDINAL_TOOLS:
-        raise KeyError(f"{name!r} is not a Cardinal tool. Known tools: {', '.join(CARDINAL_TOOLS)}")
+        raise KeyError(
+            f"{name!r} is not a Cardinal tool. Known tools: {', '.join(CARDINAL_TOOLS)}"
+        )
     entry = CARDINAL_TOOLS[name]
     return ToolSpec(
         name=name,
