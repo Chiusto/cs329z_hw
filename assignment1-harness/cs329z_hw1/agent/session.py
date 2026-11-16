@@ -18,7 +18,7 @@ class Session:
     def __init__(self, lm, tools, config):
         self.lm = lm
         if tools is None:
-            self.tools = build_tools()
+            self.tools = build_tools(config)
         else:
             self.tools = with_extras(tools, config)
         self.config: Optional[AgentConfig] = config

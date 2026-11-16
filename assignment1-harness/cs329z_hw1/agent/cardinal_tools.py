@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from cs329z_hw1.cardinal import cardinal_spec
 from cs329z_hw1.types import AgentConfig, ToolSpec
+from functools import partial
+from cs329z_hw1 import sandbox
 
 # --------------------------------------------------------------- 十个工具 ----
 
@@ -46,9 +48,24 @@ def read_doc(doc_id: str, start_line: int = 1) -> str:
     raise NotImplementedError("read_doc 尚未实现")
 
 
-def run_terminal(cmd: str) -> str:
+def run_terminal(cmd: str, config: AgentConfig) -> str:
     """在沙箱工作区里执行一条命令。"""
-    raise NotImplementedError("run_terminal 尚未实现")
+    result = sandbox.run_terminal(
+        cmd,
+        workspace=config.workspace,
+        timeout=config.terminal_timeout,
+    )
+    shown = (
+        f"exit_code: {result.exit_code}\n"
+        f"stdout:\n{result.stdout[:4000]}\n"
+        f"stderr:\n{result.stderr[:4000]}\n"
+        f"reason: {result.reason}"
+    )
+
+    if result.rejected or result.timed_out or result.exit_code != 0:
+        raise RuntimeError(shown)
+
+    return shown
 
 
 def remember(fact: str) -> str:
@@ -82,7 +99,7 @@ _DESCRIPTIONS = {
 }
 
 
-def build_tools() -> list[ToolSpec]:
+def build_tools(config: AgentConfig) -> list[ToolSpec]:
     """返回全部十个 Cardinal 工具。只注册函数，不读取邮件或文档。"""
     return [
         cardinal_spec("search_emails", _DESCRIPTIONS["search_emails"], search_emails),
@@ -91,10 +108,14 @@ def build_tools() -> list[ToolSpec]:
         cardinal_spec("daily_digest", _DESCRIPTIONS["daily_digest"], daily_digest),
         cardinal_spec("search_docs", _DESCRIPTIONS["search_docs"], search_docs),
         cardinal_spec("read_doc", _DESCRIPTIONS["read_doc"], read_doc),
-        cardinal_spec("run_terminal", _DESCRIPTIONS["run_terminal"], run_terminal),
         cardinal_spec("remember", _DESCRIPTIONS["remember"], remember),
         cardinal_spec("recall", _DESCRIPTIONS["recall"], recall),
         cardinal_spec("ask_user", _DESCRIPTIONS["ask_user"], ask_user),
+        cardinal_spec(
+            "run_terminal",
+            _DESCRIPTIONS["run_terminal"],
+            partial(run_terminal, config=config),
+        ),
     ]
 
 
