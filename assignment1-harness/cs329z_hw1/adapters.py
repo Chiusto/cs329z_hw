@@ -365,7 +365,9 @@ def run_build_doc_index(docs: list[dict]) -> Any:
     传给这两个函数；你的 ``search_docs`` 和 ``read_doc`` 工具应当在
     第一次需要它时构建，并共享它。
     """
-    raise NotImplementedError
+    from cs329z_hw1.agent.docs_index import build_doc_index
+
+    return build_doc_index(docs)
 
 
 def run_search_docs(index: Any, query: str, k: int = 5) -> list[SearchResult]:
@@ -382,7 +384,9 @@ def run_search_docs(index: Any, query: str, k: int = 5) -> list[SearchResult]:
       且其片段包含该词。
     * 相同的调用每次都返回相同的结果。
     """
-    raise NotImplementedError
+    from cs329z_hw1.agent.docs_index import search_docs
+
+    return search_docs(index, query, k)
 
 
 def run_read_doc(index: Any, doc_id: str, start_line: int = 1) -> DocWindow:
@@ -401,4 +405,6 @@ def run_read_doc(index: Any, doc_id: str, start_line: int = 1) -> DocWindow:
     * 未知的 ``doc_id``，或超出 ``1..total_lines`` 的 ``start_line``，
       会抛出 ValueError 或 LookupError。
     """
-    raise NotImplementedError
+    from cs329z_hw1.agent.docs_index import read_doc
+
+    return read_doc(index, doc_id, start_line)
