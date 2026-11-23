@@ -79,7 +79,7 @@ def run_daily_digest(emails: list[Email], lm: LMCallable) -> str:
       对每封金标紧急邮件，摘要包含该邮件所涉及的公司、项目或
       站点的名称；摘要不包含为金标忽略邮件列出的任何词条。
     """
-    from cs329z_hw1.pipelines.daily_digest import run_daily_digest
+    from cs329z_hw1.agent.cardinal_tools import run_daily_digest
 
     return run_daily_digest(emails, lm)
 
@@ -141,7 +141,7 @@ def run_email_qa(
       包含一个被接受的答案，并且每个正确答案的 ``support``
       至少包含一封金标邮件。
     """
-    from cs329z_hw1.pipelines.email_qa import email_qa
+    from cs329z_hw1.agent.cardinal_tools import email_qa
 
     return email_qa(question, search, lm)
 
@@ -365,7 +365,7 @@ def run_build_doc_index(docs: list[dict]) -> Any:
     传给这两个函数；你的 ``search_docs`` 和 ``read_doc`` 工具应当在
     第一次需要它时构建，并共享它。
     """
-    from cs329z_hw1.agent.docs_index import build_doc_index
+    from cs329z_hw1.agent.cardinal_tools import build_doc_index
 
     return build_doc_index(docs)
 
@@ -384,7 +384,7 @@ def run_search_docs(index: Any, query: str, k: int = 5) -> list[SearchResult]:
       且其片段包含该词。
     * 相同的调用每次都返回相同的结果。
     """
-    from cs329z_hw1.agent.docs_index import search_docs
+    from cs329z_hw1.agent.cardinal_tools import search_docs
 
     return search_docs(index, query, k)
 
@@ -405,6 +405,6 @@ def run_read_doc(index: Any, doc_id: str, start_line: int = 1) -> DocWindow:
     * 未知的 ``doc_id``，或超出 ``1..total_lines`` 的 ``start_line``，
       会抛出 ValueError 或 LookupError。
     """
-    from cs329z_hw1.agent.docs_index import read_doc
+    from cs329z_hw1.agent.cardinal_tools import read_doc
 
     return read_doc(index, doc_id, start_line)

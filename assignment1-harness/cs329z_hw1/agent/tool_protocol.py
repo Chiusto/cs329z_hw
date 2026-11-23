@@ -20,9 +20,9 @@ class tool_protocol:
         一次回复只能包含一次调用。
         """
         json_format_prompt = """
-        输出时只输出JSON
-        1) 调用工具：{"name": "<工具名>", "args": {<参数对象>}}
-        2) 直接回答（不调用工具）：{"name": "", "args": {回复的文本}}
+        输出时只输出一个 JSON 对象：
+        1) 调用工具：{"text": "<可留空的简短说明>", "tool_call": {"name": "<工具名>", "arguments": {<参数对象>}}}
+        2) 直接回答（不调用工具）：{"text": "<给用户的回答>"}
         """
         return (
             json.dumps(schemas, ensure_ascii=False) + call_prompt + json_format_prompt
@@ -33,6 +33,12 @@ class tool_protocol:
         捕获异常，然后返回的回复解析为error
         """
         raw = tool_protocol.strip_code_fence(text)
+        # 本地 DeepSeek 等模型偶尔输出原生工具标记而不是约定 JSON；
+        # 当作畸形回复重试，不要把这段标记当成最终答案展示给用户。
+        if "｜｜DSML｜｜" in text or "<｜" in text:
+            return ParsedResponse(
+                text="", error="检测到原生工具调用标记；请按约定只输出 JSON"
+            )
         if not raw.startswith("{"):
             return ParsedResponse(text=raw)  # 不是调用 = 纯文本最终回答
         try:
@@ -47,15 +53,35 @@ class tool_protocol:
         if not isinstance(payload, dict):
             return ParsedResponse(text=raw)
 
+        # 规范格式：format_tool_call 产出的 {"text", "tool_call": {"name", "arguments"}}
         call = payload.get("tool_call")
-        if not isinstance(call, dict):  # 纯文本形式 {"text": "..."}
-            return ParsedResponse(text=str(payload.get("text") or "").strip())
-        return ParsedResponse(
-            text=str(payload.get("text") or "").strip(),  # ← 必须 strip
-            tool_call=ToolCall(
-                str(call.get("name") or ""), call.get("arguments") or {}
-            ),
-        )
+        if isinstance(call, dict):
+            return ParsedResponse(
+                text=str(payload.get("text") or "").strip(),
+                tool_call=ToolCall(
+                    str(call.get("name") or ""), call.get("arguments") or {}
+                ),
+            )
+
+        # 兼容 render_tools 教给模型的格式：{"name": "<工具>", "args": {...}}
+        name = payload.get("name")
+        if isinstance(name, str) and name.strip():
+            args = payload.get("args", payload.get("arguments"))
+            if not isinstance(args, dict):
+                return ParsedResponse(text="", error="工具调用的 args 必须是 JSON 对象")
+            return ParsedResponse(text="", tool_call=ToolCall(name.strip(), args))
+
+        # 兼容提示里的“直接回答”：{"name": "", "args": ...}
+        if name == "":
+            args = payload.get("args")
+            if isinstance(args, str):
+                return ParsedResponse(text=args.strip())
+            if isinstance(args, dict):
+                text = payload.get("text") or args.get("text") or args.get("answer")
+                if isinstance(text, str):
+                    return ParsedResponse(text=text.strip())
+
+        return ParsedResponse(text=str(payload.get("text") or "").strip())
 
     def format_tool_call(text: str, call: ToolCall) -> str:
         """
