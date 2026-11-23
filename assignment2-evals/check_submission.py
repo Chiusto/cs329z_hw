@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Check that your Assignment 2 submission has every expected file and artifact.
+"""检查你的作业 2 提交是否包含所有预期文件和产物。
 
-Run from the repository root:
+在仓库根目录运行：
 
     uv run python check_submission.py
 
-This only checks that files exist and that runs finished; it does not grade
-your answers. Fix every line marked [MISSING] before you submit.
+本脚本只检查文件是否存在、运行是否结束，不评判你的答案。
+提交前请修复所有标记为 [MISSING] 的行。
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent
 SECTION3 = Path("writeup/3_run_example_tasks")
 SECTION3_ARTIFACTS = SECTION3 / "artifacts"
 
-# Tasks that ship with the starter or are downloaded in Section 3.
+# 随起始仓库提供、或在第 3 节下载的任务。
 EXAMPLE_TASKS = {"humaneval-0", "django__django-11099", "model-extraction-relu-logits"}
 
 FIGURES = [
@@ -35,7 +35,7 @@ FIGURES = [
 ]
 FIGURES_REQUIRED = 3
 
-# (job name from the handout, handout section, whether it is a model run)
+# (讲义中的作业名, 讲义小节, 是否为模型运行)
 SECTION3_JOBS = [
     ("humaneval-oracle", "3.1", False),
     ("humaneval-agent", "3.1", True),
@@ -46,7 +46,7 @@ MODEL_ATTEMPTS = 5
 
 PLACEHOLDER = re.compile(r"<!--\s*(Your response here|Paste your [^>]*?)\.?\s*-->")
 
-# Color the labels only in a terminal, and respect https://no-color.org.
+# 仅在终端中给标签着色，并遵循 https://no-color.org。
 USE_COLOR = sys.stdout.isatty() and "NO_COLOR" not in os.environ
 
 
@@ -55,9 +55,9 @@ def label(text: str, color: str) -> str:
     return f"\033[1;{color}m{padded}\033[0m" if USE_COLOR else padded
 
 
-OK = label("[OK]", "32")  # green
-WARN = label("[CHECK]", "33")  # yellow
-MISSING = label("[MISSING]", "31")  # red
+OK = label("[OK]", "32")  # 绿色
+WARN = label("[CHECK]", "33")  # 黄色
+MISSING = label("[MISSING]", "31")  # 红色
 
 
 class Report:
@@ -117,7 +117,7 @@ def check_job(
     model_run: bool,
     rerun_hint: str,
 ) -> None:
-    """Check one Harbor job folder (the folder named by --job-name)."""
+    """检查一个 Harbor 作业文件夹（即 --job-name 指定的文件夹）。"""
     if not (ROOT / job).is_dir():
         report.miss(f"{job}/ not found", rerun_hint)
         return

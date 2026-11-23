@@ -1,5 +1,5 @@
-%% Shared CS329Z assignment handout template.
-%% Keep this file in sync with hw1/handout/cs329z.sty.
+%% 共享的 CS329Z 作业讲义模板。
+%% 请保持此文件与 hw1/handout/cs329z.sty 同步。
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{cs329z}[2026/08/14 v0.1 CS329Z assignment handout style]
 
@@ -74,8 +74,8 @@
   \begin{adjustwidth}{1.6em}{0.4em}\csz@boxbody%
 }{\end{adjustwidth}\end{tcolorbox}}
 
-% One-title callouts. Keep the title explicit so callers can write headers such
-% as "Example: A valid task" in the same style as "Tip: Terminology".
+% 单标题提示框。显式写出标题，便于调用方按 "Example: A valid task" 的样式
+% 书写与 "Tip: Terminology" 相同的标题。
 \newenvironment{example}[1]{%
   \begin{tcolorbox}[cszbox, colframe=black, boxrule=0.8pt]%
   \csz@boxheader{\texttwemoji{magnifying glass tilted right}\enspace #1}%

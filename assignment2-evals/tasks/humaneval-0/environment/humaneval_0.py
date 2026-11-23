@@ -2,7 +2,7 @@ from typing import List
 
 
 def has_close_elements(numbers: List[float], threshold: float) -> bool:
-    """Check whether any two numbers are closer than the given threshold.
+    """检查任意两个数之间的距离是否小于给定阈值。
 
     >>> has_close_elements([1.0, 2.0, 3.0], 0.5)
     False

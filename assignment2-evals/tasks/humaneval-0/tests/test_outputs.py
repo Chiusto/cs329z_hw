@@ -1,4 +1,4 @@
-"""Official HumanEval/0 checks, adapted to run against the Harbor task state."""
+"""官方 HumanEval/0 检查，改写为可针对 Harbor 任务状态运行。"""
 
 import sys
 

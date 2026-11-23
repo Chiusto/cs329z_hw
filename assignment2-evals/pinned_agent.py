@@ -1,13 +1,12 @@
-"""mini-swe-agent for Harbor with every dependency pinned.
+"""为 Harbor 固定全部依赖版本的 mini-swe-agent。
 
-Harbor's built-in ``mini-swe-agent`` runs ``uv tool install mini-swe-agent``
-inside the task container without pinning its dependencies, so each run can
-pick up a different (and possibly broken) ``litellm``. This subclass installs
-the exact versions below instead. Use it with:
+Harbor 内置的 ``mini-swe-agent`` 会在任务容器内运行 ``uv tool install mini-swe-agent``，
+且不固定依赖版本，因此每次运行都可能装到不同（甚至损坏）的 ``litellm``。
+本子类改为安装下面列出的确切版本。用法：
 
     uv run harbor run --agent-import-path pinned_agent:MiniSweAgent ...
 
-You do not need to edit this file.
+你不需要修改这个文件。
 """
 
 from __future__ import annotations
@@ -21,9 +20,9 @@ MINI_SWE_AGENT_VERSION = "2.4.6"
 PYTHON_VERSION = "3.12"
 PINS_PATH = "/tmp/mini-swe-agent-pins.txt"
 
-# Generated with `uv pip compile --universal --python-version 3.12` from
-# mini-swe-agent==2.4.6 and litellm==1.105.7 (1.106.x crashes on import without
-# `mcp`), with filelock overridden to 4.2.6 to clear advisories in filelock 3.x.
+# 由 `uv pip compile --universal --python-version 3.12` 基于
+# mini-swe-agent==2.4.6 和 litellm==1.105.7 生成（1.106.x 在没有
+# `mcp` 时导入会崩溃），并将 filelock 覆盖为 4.2.6 以消除 filelock 3.x 中的安全公告。
 PINS = """\
 aiohappyeyeballs==2.7.1
 aiohttp==3.14.5
@@ -116,9 +115,8 @@ class MiniSweAgent(_MiniSweAgent):
             environment,
             command=f"printf %s {shlex.quote(PINS)} > {PINS_PATH}",
         )
-        # Harbor appends ``=={version}`` to ``uv tool install mini-swe-agent``;
-        # temporarily extend it so the install also uses the pinned Python and
-        # the full pin list.
+        # Harbor 会在 ``uv tool install mini-swe-agent`` 后追加 ``=={version}``；
+        # 这里临时扩展它，让安装过程同时使用固定的 Python 版本和完整的版本固定列表。
         self._version = (
             f"{MINI_SWE_AGENT_VERSION} --python {PYTHON_VERSION} --overrides {PINS_PATH}"
         )

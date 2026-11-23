@@ -1,15 +1,19 @@
-# Local Python environment and secrets
+# 本地 Python 环境与密钥
 .venv/
 .env
 .envrc
 __pycache__/
 *.py[cod]
 
-# Harbor-generated state
+# Harbor 生成的状态
 jobs/
 .harbor/
+.pytest_cache/
 
-# LaTeX build artifacts
+# Harbor 运行产物（保留 artifacts/.gitkeep）
+writeup/3_run_example_tasks/artifacts/*/
+
+# LaTeX 构建产物
 *.aux
 *.bbl
 *.blg
@@ -21,7 +25,7 @@ jobs/
 *.synctex.gz
 *.toc
 
-# Editor and OS files
+# 编辑器与操作系统文件
 .DS_Store
 *~
 *.swp

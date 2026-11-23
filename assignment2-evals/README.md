@@ -1,73 +1,69 @@
 ![Agent Evals: CS329Z Assignment 2](assets/agent-evals.png)
 
-# CS329Z Assignment 2: Building an Evaluation Task
+# CS329Z 作业 2：构建一个评测任务
 
-This is the starter repository for Assignment 2.
+本仓库是作业 2 的起始仓库。
 
-**Start by reading the handout, [`cs329z_assignment2_evaluation.pdf`](cs329z_assignment2_evaluation.pdf), in this directory.**
-It states every problem and what is graded. This file covers setup, the
-commands you will run, and where things are.
+**请先阅读本目录下的讲义 [`cs329z_assignment2_evaluation.pdf`](cs329z_assignment2_evaluation.pdf)。**
+讲义列出了所有题目以及评分内容。本文件介绍环境配置、你要运行的命令，以及各文件的位置。
 
-## Layout
+## 目录结构
 
 ```text
-cs329z_assignment2_evaluation.pdf  # assignment handout
-tasks/humaneval-0/                 # example Harbor task used in Section 3
-writeup/                           # response files and report templates for each section
-check_submission.py                # lists anything missing from your submission
-pinned_agent.py                    # pins mini-SWE-agent's versions (do not edit)
-.env.example                       # template for your .env
-pyproject.toml                     # pinned dependencies (Harbor, matplotlib)
-uv.lock                            # reproducible Python environment
+cs329z_assignment2_evaluation.pdf  # 作业讲义
+tasks/humaneval-0/                 # 第 3 节使用的示例 Harbor 任务
+writeup/                           # 各节的回答文件与报告模板
+check_submission.py                # 列出提交中缺失的内容
+pinned_agent.py                    # 固定 mini-SWE-agent 的版本（不要修改）
+.env.example                       # .env 的模板
+pyproject.toml                     # 固定版本的依赖（Harbor、matplotlib）
+uv.lock                            # 可复现的 Python 环境
 ```
 
-## Setup
+## 环境配置
 
-1. Install [uv](https://docs.astral.sh/uv/) and Docker.
-2. Create your `.env` file and add your API key:
+1. 安装 [uv](https://docs.astral.sh/uv/) 和 Docker。
+2. 创建 `.env` 文件并填入你的 API key：
 
    ```bash
    cp .env.example .env
    ```
 
-   The file is gitignored. Do not commit it.
-3. Install the dependencies and check Harbor:
+   该文件已被 gitignore，不要提交。
+3. 安装依赖并检查 Harbor：
 
    ```bash
    uv sync
    uv run harbor --version
    ```
 
-See Section 2 of the handout for full setup instructions.
+完整的配置说明见讲义第 2 节。
 
-On an Apple Silicon Mac, the SWE-bench task in Section 3.2 needs
-`export DOCKER_DEFAULT_PLATFORM=linux/amd64` first (see the handout).
+在 Apple Silicon Mac 上，3.2 节的 SWE-bench 任务需要先执行
+`export DOCKER_DEFAULT_PLATFORM=linux/amd64`（见讲义）。
 
-Run every command with `uv run` from the repository root.
-Need another package? Use `uv add <package>`, not `pip install`.
-Commit the updated `pyproject.toml` and `uv.lock`.
+所有命令都在仓库根目录下用 `uv run` 运行。
+需要其他包？请使用 `uv add <package>`，而不是 `pip install`。
+并提交更新后的 `pyproject.toml` 和 `uv.lock`。
 
-## Before you submit
+## 提交前
 
-Check that every expected file and run artifact is in place:
+检查所有预期文件和运行产物是否就位：
 
 ```bash
 uv run python check_submission.py
 ```
 
-It lists anything missing and any unanswered placeholders left in your responses.
+它会列出缺失的内容以及回答中未填写的占位符。
 
-Then upload your repository to Gradescope with its GitHub integration (due 11/23).
-Keep your repository private.
+然后通过 GitHub 集成把仓库上传到 Gradescope（截止 11/23）。
+请将仓库设为私有。
 
-## Acknowledgements
+## 致谢
 
-This assignment was designed and built by John Yang for Stanford's CS329Z
-Engineering AI Agents course with lots of help from Claude Opus 5.5. We owe a
-debt of gratitude to the various people who shared thoughts and feedback on
-this assignment. In particular we would like to highlight Michael Ryan, Diyi
-Yang, Shreyas Sharma, and Anantharaman Iyer.
+本作业由 John Yang 为 Stanford CS329Z《Engineering AI Agents》课程设计并构建，
+Claude Opus 5.5 提供了大量帮助。感谢各位对本作业提出想法和反馈的人，
+尤其要感谢 Michael Ryan、Diyi Yang、Shreyas Sharma 和 Anantharaman Iyer。
 
-If you would like to use this assignment for your course you are welcome to do
-so with brief attribution. It is released under the MIT license (see
-`LICENSE`).
+如果你想在自己的课程中使用本作业，欢迎在简要署名后使用。
+本作业以 MIT 许可证发布（见 `LICENSE`）。

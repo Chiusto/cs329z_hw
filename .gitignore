@@ -1,3 +1,14 @@
 .idea/
+.vscode/
+
+# Python 本地环境与缓存
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.env
+.env.*
+!.env.example
 
 *.pdf
+.DS_Store
