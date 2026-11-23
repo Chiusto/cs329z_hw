@@ -10,8 +10,9 @@ jobs/
 .harbor/
 .pytest_cache/
 
-# Harbor 运行产物（保留 artifacts/.gitkeep）
-writeup/3_run_example_tasks/artifacts/*/
+# Harbor 运行产物全部不提交（保留 artifacts/.gitkeep）
+writeup/3_run_example_tasks/artifacts/*
+!writeup/3_run_example_tasks/artifacts/.gitkeep
 
 # LaTeX 构建产物
 *.aux

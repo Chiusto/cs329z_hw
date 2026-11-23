@@ -108,9 +108,32 @@ yarl==1.25.1
 zipp==4.1.2
 """
 
+# 本机 Docker 出网到 Debian 官方源和 PyPI 被限速到约 20KB/s，
+# 父类的 apt 安装和 uv 下载会一直卡到 setup 超时。改用国内镜像。
+APT_MIRROR = "http://mirrors.tuna.tsinghua.edu.cn/debian"
+PYPI_MIRROR = "https://pypi.tuna.tsinghua.edu.cn/simple"
+UV_CONFIG = "/etc/uv/uv.toml"
+
 
 class MiniSweAgent(_MiniSweAgent):
     async def install(self, environment: BaseEnvironment) -> None:
+        await self.exec_as_root(
+            environment,
+            command=(
+                f"sed -i 's|http://deb.debian.org/debian|{APT_MIRROR}|g' "
+                "/etc/apt/sources.list.d/debian.sources /etc/apt/sources.list "
+                "2>/dev/null; true"
+            ),
+        )
+        # 预先装好 uv 并写好全局索引配置，父类的 uv 引导步骤会直接跳过。
+        index_line = f'[[index]]\\nurl = "{PYPI_MIRROR}"\\ndefault = true\\n'
+        await self.exec_as_root(
+            environment,
+            command=(
+                f"python -m pip install -q uv -i {PYPI_MIRROR} && "
+                f"mkdir -p /etc/uv && printf '{index_line}' > {UV_CONFIG}"
+            ),
+        )
         await self.exec_as_agent(
             environment,
             command=f"printf %s {shlex.quote(PINS)} > {PINS_PATH}",
