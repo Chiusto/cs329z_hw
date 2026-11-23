@@ -14,6 +14,7 @@ from cs329z_hw1.cardinal import cardinal_spec
 from cs329z_hw1.types import AgentConfig, ToolSpec
 from functools import partial
 from cs329z_hw1 import sandbox
+from cs329z_hw1.agent.memory import MemoryStore
 
 # --------------------------------------------------------------- 十个工具 ----
 
@@ -68,14 +69,28 @@ def run_terminal(cmd: str, config: AgentConfig) -> str:
     return shown
 
 
-def remember(fact: str) -> str:
+def remember(fact: str, config: AgentConfig | None = None) -> str:
     """记住一条关于用户的事实。"""
-    raise NotImplementedError("remember 尚未实现")
+    # 目录由 AgentConfig 经 partial 注入；没有目录时交给注册表变成 tool_error。
+    if config is None or config.memory_dir is None:
+        raise RuntimeError("remember needs AgentConfig.memory_dir")
+    total = MemoryStore(config.memory_dir).add(fact)
+    return f"Stored. Memory now holds {total} fact(s)."
 
 
-def recall(query: str) -> str:
+def recall(query: str, config: AgentConfig | None = None) -> str:
     """检索此前记住的事实。"""
-    raise NotImplementedError("recall 尚未实现")
+    if config is None or config.memory_dir is None:
+        raise RuntimeError("recall needs AgentConfig.memory_dir")
+    store = MemoryStore(config.memory_dir)
+    facts = store.facts()
+    if not facts:
+        # 空存储是正常结果：status 仍为 ok，内容非空。
+        return "No facts are stored yet."
+    matches = store.search(query)
+    if not matches:
+        return f"No stored facts matched {query!r}; the store has {len(facts)} fact(s)."
+    return "\n".join(f"- {fact}" for fact in matches)
 
 
 def ask_user(question: str) -> str:
@@ -108,8 +123,13 @@ def build_tools(config: AgentConfig) -> list[ToolSpec]:
         cardinal_spec("daily_digest", _DESCRIPTIONS["daily_digest"], daily_digest),
         cardinal_spec("search_docs", _DESCRIPTIONS["search_docs"], search_docs),
         cardinal_spec("read_doc", _DESCRIPTIONS["read_doc"], read_doc),
-        cardinal_spec("remember", _DESCRIPTIONS["remember"], remember),
-        cardinal_spec("recall", _DESCRIPTIONS["recall"], recall),
+        # 必须 partial 绑定，否则 tools=None 的会话不知道写哪。
+        cardinal_spec(
+            "remember", _DESCRIPTIONS["remember"], partial(remember, config=config)
+        ),
+        cardinal_spec(
+            "recall", _DESCRIPTIONS["recall"], partial(recall, config=config)
+        ),
         cardinal_spec("ask_user", _DESCRIPTIONS["ask_user"], ask_user),
         cardinal_spec(
             "run_terminal",
@@ -130,10 +150,20 @@ def with_extras(tools: list[ToolSpec], config: AgentConfig) -> list[ToolSpec]:
 
     if config.memory_dir is not None:
         if "remember" not in names:
-            specs.append(cardinal_spec("remember", _DESCRIPTIONS["remember"], remember))
+            specs.append(
+                cardinal_spec(
+                    "remember",
+                    _DESCRIPTIONS["remember"],
+                    partial(remember, config=config),
+                )
+            )
             names.add("remember")
         if "recall" not in names:
-            specs.append(cardinal_spec("recall", _DESCRIPTIONS["recall"], recall))
+            specs.append(
+                cardinal_spec(
+                    "recall", _DESCRIPTIONS["recall"], partial(recall, config=config)
+                )
+            )
             names.add("recall")
 
     return specs
