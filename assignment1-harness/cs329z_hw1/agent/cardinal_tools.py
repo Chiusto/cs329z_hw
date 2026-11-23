@@ -93,9 +93,13 @@ def recall(query: str, config: AgentConfig | None = None) -> str:
     return "\n".join(f"- {fact}" for fact in matches)
 
 
-def ask_user(question: str) -> str:
+def ask_user(question: str, config: AgentConfig | None = None) -> str:
     """向用户提出一个澄清问题。"""
-    raise NotImplementedError("ask_user 尚未实现")
+    # user 由 AgentConfig 经 partial 注入；没有 user 时交给注册表变成 tool_error。
+    if config is None or config.user is None:
+        raise RuntimeError("ask_user needs AgentConfig.user")
+    # 原样返回回答；空回答也可以（注册表会 str() 后作为 ok 内容）。
+    return config.user.ask(question)
 
 
 # --------------------------------------------------------------- 注册入口 ----
@@ -130,7 +134,9 @@ def build_tools(config: AgentConfig) -> list[ToolSpec]:
         cardinal_spec(
             "recall", _DESCRIPTIONS["recall"], partial(recall, config=config)
         ),
-        cardinal_spec("ask_user", _DESCRIPTIONS["ask_user"], ask_user),
+        cardinal_spec(
+            "ask_user", _DESCRIPTIONS["ask_user"], partial(ask_user, config=config)
+        ),
         cardinal_spec(
             "run_terminal",
             _DESCRIPTIONS["run_terminal"],
@@ -144,9 +150,14 @@ def with_extras(tools: list[ToolSpec], config: AgentConfig) -> list[ToolSpec]:
     specs = list(tools)
     names = {spec.name for spec in specs}
 
-    if config.user is not None and "ask_user" not in names:
-        specs.append(cardinal_spec("ask_user", _DESCRIPTIONS["ask_user"], ask_user))
-        names.add("ask_user")
+    if config.user is not None:
+        # 覆盖调用方自带的同名工具，保证 ask_user 一定走 config.user.ask。
+        specs = [spec for spec in specs if spec.name != "ask_user"]
+        specs.append(
+            cardinal_spec(
+                "ask_user", _DESCRIPTIONS["ask_user"], partial(ask_user, config=config)
+            )
+        )
 
     if config.memory_dir is not None:
         if "remember" not in names:

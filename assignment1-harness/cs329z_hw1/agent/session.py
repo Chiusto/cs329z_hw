@@ -12,6 +12,7 @@ from cs329z_hw1.tokens import (
 )
 from cs329z_hw1.types import AgentConfig, AgentResult
 from cs329z_hw1.agent.cardinal_tools import build_tools, with_extras
+from cs329z_hw1.types import AgentConfig, AgentResult, ToolCall
 
 """
 后面几个问题都在run_agent_session()中展开，应该创建一个session对象进行操作就完事了。
@@ -160,7 +161,12 @@ class Session:
                 return self._finish(
                     "token_budget", "已达到 token 预算上限，任务尚未完成。"
                 )
-
+            # —— interactive：每次主模型调用前恰好轮询一次引导消息 ——
+            if self.config.user is not None:
+                steer = self.config.user.pending_message()
+                if steer:
+                    # 作为 user 事件追加；随后 _build_messages() 会把它带进本次调用。
+                    self.transcript.append({"type": "user", "content": steer})
             messages = self._build_messages()
             if count_message_tokens(messages) > self.config.context_budget:
                 messages = self.compaction(messages)
@@ -217,6 +223,35 @@ class Session:
                     return self._finish("malformed", "连续多次回复格式错误，任务中止。")
                 continue
 
+            # —— interactive：confirm 模式下，非只读工具执行前问一次用户 ——
+            # 注意：Problem 14 的 deny_rules 检查必须插在本块之前，
+            # 被规则拒绝的命令不能再送审（见 test_guardrails）。
+            spec = self.registry.spec(call.name)
+            if (
+                self.mode == "confirm"  # 读 self.mode，set_mode 才能生效
+                and spec is not None
+                and not spec.read_only  # 只读工具（ask_user/remember/recall 等）不问
+                and self.config.user is not None  # 无人可问时按 auto 处理
+            ):
+                decision = self.config.user.approve(
+                    ToolCall(call.name, dict(call.args))
+                )
+                if not decision.approved:
+                    reason = (decision.reason or "").strip()
+                    content = f"The user denied this {call.name} call."
+                    if reason:
+                        content += f" Reason: {reason}"
+                    # 仍记录 assistant/tool_call/tool_result 三件套；拒绝不是格式错误。
+                    self.transcript.append(
+                        {
+                            "type": "tool_result",
+                            "name": call.name,
+                            "status": "denied",
+                            "content": content,
+                        }
+                    )
+                    malformed = 0
+                    continue
             result = self.registry.execute(call.name, call.args)
             self.transcript.append(
                 {

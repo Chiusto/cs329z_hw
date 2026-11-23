@@ -28,6 +28,13 @@ class ToolRegistry:
             )
         return schemas
 
+    def spec(self, name: str) -> ToolSpec | None:
+        """按名称取回 ToolSpec；审批策略需要读取它的 read_only。"""
+        for tool in self.tools:
+            if tool.name == name:
+                return tool
+        return None
+
     def validate(self, name: str, args: dict) -> ToolResult | None:
         """
         Q:这里如何根据工具的schema去检查args？
