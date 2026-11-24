@@ -17,7 +17,6 @@ from harbor.agents.installed.mini_swe_agent import MiniSweAgent as _MiniSweAgent
 from harbor.environments.base import BaseEnvironment
 
 MINI_SWE_AGENT_VERSION = "2.4.6"
-PYTHON_VERSION = "3.12"
 PINS_PATH = "/tmp/mini-swe-agent-pins.txt"
 
 # 由 `uv pip compile --universal --python-version 3.12` 基于
@@ -108,40 +107,65 @@ yarl==1.25.1
 zipp==4.1.2
 """
 
-# 本机 Docker 出网到 Debian 官方源和 PyPI 被限速到约 20KB/s，
-# 父类的 apt 安装和 uv 下载会一直卡到 setup 超时。改用国内镜像。
-APT_MIRROR = "http://mirrors.tuna.tsinghua.edu.cn/debian"
+# 本机 Docker 出网到 Debian/Ubuntu 官方源和 PyPI 被限速到约 20KB/s，
+# GitHub 的 TLS 会直接断，父类的 apt、uv 引导和 CPython 3.12 下载都会卡到超时。
+# 这里统一换成本地可达的国内镜像；Python 3.12 由任务镜像预先装好
+# （SWE-bench 老镜像只有 Python 3.6，不满足 mini-swe-agent 的 >=3.10）。
+APT_SOURCE_REWRITES = [
+    ("http://deb.debian.org/debian", "http://mirrors.tuna.tsinghua.edu.cn/debian"),
+    ("http://archive.ubuntu.com/ubuntu", "http://mirrors.tuna.tsinghua.edu.cn/ubuntu"),
+    ("http://security.ubuntu.com/ubuntu", "http://mirrors.tuna.tsinghua.edu.cn/ubuntu"),
+]
 PYPI_MIRROR = "https://pypi.tuna.tsinghua.edu.cn/simple"
 UV_CONFIG = "/etc/uv/uv.toml"
 
 
 class MiniSweAgent(_MiniSweAgent):
     async def install(self, environment: BaseEnvironment) -> None:
+        sed_args = " ".join(
+            f"-e 's|{old}|{new}|g'" for old, new in APT_SOURCE_REWRITES
+        )
         await self.exec_as_root(
             environment,
             command=(
-                f"sed -i 's|http://deb.debian.org/debian|{APT_MIRROR}|g' "
-                "/etc/apt/sources.list.d/debian.sources /etc/apt/sources.list "
-                "2>/dev/null; true"
+                f"sed -i {sed_args} /etc/apt/sources.list "
+                "/etc/apt/sources.list.d/* 2>/dev/null; true"
             ),
         )
-        # 预先装好 uv 并写好全局索引配置，父类的 uv 引导步骤会直接跳过。
+        # 镜像里已有 >=3.12 的 Python + uv 时只补全局索引配置；
+        # HumanEval 这类自带新 Python 的镜像则现场装 uv。
+        # Terminal-Bench 的 python:3.13 镜像没有 python3.12，需要回退探测。
         index_line = f'[[index]]\\nurl = "{PYPI_MIRROR}"\\ndefault = true\\n'
         await self.exec_as_root(
             environment,
             command=(
-                f"python -m pip install -q uv -i {PYPI_MIRROR} && "
+                "if ! command -v uv >/dev/null 2>&1; then "
+                f'PY="$(command -v python3.12 || command -v python3.13 || '
+                'command -v python3)" && '
+                f'"$PY" -m pip install -q uv -i {PYPI_MIRROR} && '
+                '( ln -sf "$(dirname "$PY")/uv" /usr/local/bin/uv '
+                '2>/dev/null || true ); '
+                "fi && "
                 f"mkdir -p /etc/uv && printf '{index_line}' > {UV_CONFIG}"
             ),
         )
+        interp = (
+            await self.exec_as_root(
+                environment,
+                command=(
+                    "command -v python3.12 || command -v python3.13 || "
+                    "command -v python3"
+                ),
+            )
+        ).stdout.strip().splitlines()[-1]
         await self.exec_as_agent(
             environment,
             command=f"printf %s {shlex.quote(PINS)} > {PINS_PATH}",
         )
         # Harbor 会在 ``uv tool install mini-swe-agent`` 后追加 ``=={version}``；
-        # 这里临时扩展它，让安装过程同时使用固定的 Python 版本和完整的版本固定列表。
+        # 这里临时扩展它，让安装过程同时使用镜像里的 Python 3.12 和完整固定列表。
         self._version = (
-            f"{MINI_SWE_AGENT_VERSION} --python {PYTHON_VERSION} --overrides {PINS_PATH}"
+            f"{MINI_SWE_AGENT_VERSION} --python {interp} --overrides {PINS_PATH}"
         )
         try:
             await super().install(environment)

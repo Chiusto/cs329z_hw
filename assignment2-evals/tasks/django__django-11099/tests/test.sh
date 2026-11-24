@@ -98,6 +98,12 @@ from swebench.harness.grading import get_logs_eval, \
                                      get_eval_tests_report, \
                                      get_resolution_status
 
+# 评测环境无法访问 raw.githubusercontent.com，make_test_spec 拉取
+# tests/requirements 时会 ConnectionError；打分只用到 log_parser 和
+# FAIL_TO_PASS/PASS_TO_PASS，requirements 列表用空串即可。
+import swebench.harness.test_spec.python as _spec_python
+_spec_python.get_requirements = lambda instance: ""
+
 with open("/tests/config.json", "r") as file:
     datum = json.load(file)
 

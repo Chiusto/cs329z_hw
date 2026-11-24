@@ -37,5 +37,12 @@ WORKDIR /testbed
 # bash scripts_bash/launch-interactive-container.sh -t <YOUR_TASK_ID>
 
 # RUN apt-get update && apt-get install -y git tmux asciinema
-RUN curl -LsSf https://astral.sh/uv/0.7.13/install.sh | sh
+# 基础镜像只有 Python 3.6，mini-swe-agent 需要 >=3.10；GitHub 不可达，
+# 因此从清华 anaconda 源建一个 Python 3.12 环境，uv 从清华 PyPI 安装。
+RUN conda create -y -q -n agent312 --override-channels \
+        -c https://mirrors.tuna.tsinghua.edu.cn/anaconda/pkgs/main python=3.12 \
+    && ln -sf /opt/miniconda3/envs/agent312/bin/python /usr/local/bin/python3.12 \
+    && /opt/miniconda3/envs/agent312/bin/python -m pip install -q uv \
+        -i https://pypi.tuna.tsinghua.edu.cn/simple \
+    && ln -sf /opt/miniconda3/envs/agent312/bin/uv /usr/local/bin/uv
 RUN mkdir -p /logs
